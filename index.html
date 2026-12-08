@@ -394,6 +394,40 @@
     .lab-chips::-webkit-scrollbar { display: none; }
     .lab-chips button { flex: none; padding: 13px 18px; }
   }
+
+  /* HERO: the live puzzle in a phone */
+  .device { position: relative; width: clamp(280px, 22vw, 320px); aspect-ratio: 390 / 844; padding: 11px; border-radius: 58px; background: linear-gradient(145deg, #2a3550, #0b1020 60%);
+    box-shadow: 0 60px 120px -40px rgba(0,0,0,.8), inset 0 0 0 1.5px rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.5); animation: float3 7s ease-in-out infinite; }
+  @keyframes float3 { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .device-screen { position: relative; width: 100%; height: 100%; border-radius: 47px; overflow: hidden; background: #0b1020; isolation: isolate; }
+  .device-status { position: absolute; left: 0; right: 0; top: 0; height: var(--sb, 40px); display: flex; align-items: center; justify-content: space-between; padding: 4px 30px 0 34px;
+    font: 600 13px/1 var(--body); color: #fff; z-index: 2; pointer-events: none; }
+  .device-status svg { width: 42px; height: 11px; }
+  .device-poster { position: absolute; inset: var(--sb, 40px) 0 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s ease; }
+  .device-screen iframe { position: absolute; left: 0; top: var(--sb, 40px); width: 390px; height: 844px; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .6s ease; background: transparent; }
+  .device.ready iframe { opacity: 1; }
+  .device.ready .device-poster { opacity: 0; }
+  .device-island { position: absolute; top: 21px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 20px; background: #000; pointer-events: none; }
+  .live-bar { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 7px 7px 7px 14px; border-radius: 999px; background: rgba(6,22,52,.55);
+    border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font: 600 13px/1 var(--body); color: rgba(255,255,255,.85); max-width: 100%; }
+  .live-tag { display: inline-flex; align-items: center; gap: 7px; color: var(--lime); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; white-space: nowrap; }
+  .live-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); animation: ping 1.8s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(215,243,90,.6); } 70%, 100% { box-shadow: 0 0 0 9px rgba(215,243,90,0); } }
+  .live-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #live-next { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; padding: 9px 13px; border-radius: 999px; background: var(--lime); color: var(--navy); font: 700 13px/1 var(--body); white-space: nowrap; }
+  #live-next svg { width: 14px; height: 14px; }
+  #live-next:hover svg { transform: rotate(90deg); transition: transform .3s; }
+  .hero .stage { display: flex; flex-direction: column; align-items: center; }
+  .hero .chip { pointer-events: none; }
+  .hero .chip.c1 { left: -2%; top: 60%; }
+  @media (max-width: 760px) {
+    .hero .stage { height: auto; margin-top: 8px; }
+    .device { width: min(310px, 80vw); padding: 9px; border-radius: 50px; animation: none; }
+    .device-screen { border-radius: 41px; }
+    .device-island { top: 17px; width: 80px; height: 23px; margin-left: -40px; }
+    .hero .chip.c1 { display: none; }
+    .live-bar { margin: 18px 0 30px; }
+  }
 </style>
 </head>
 <body>
@@ -441,9 +475,21 @@
         </div>
       </div>
       <div class="stage">
-        <div class="phone"><img src="assets/phone-01-read-the-point.jpg" alt="Dolphin: Padel puzzle on a 3D court: 30-40 on your serve, pick your play"></div>
+        <!-- The real app: a shared puzzle from dolphinpadel.com, rendered by the app's own three.js court. -->
+        <div class="device">
+          <div class="device-screen">
+            <div class="device-status"><span>9:41</span><svg viewBox="0 0 42 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/><rect x="24" y=".5" width="16" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="26" y="2.5" width="11" height="6" rx="1.5"/></svg></div>
+            <img class="device-poster" src="assets/phone-01-read-the-point.jpg" alt="">
+            <iframe id="live-puzzle" title="Playable Dolphin: Padel puzzle" data-src="https://dolphinpadel.com/p/" loading="lazy" allow="autoplay; fullscreen"></iframe>
+          </div>
+          <div class="device-island"></div>
+        </div>
+        <div class="live-bar">
+          <span class="live-tag"><i></i>Live puzzle</span>
+          <span class="live-name" id="live-name">Play it right here</span>
+          <button type="button" id="live-next" aria-label="Load another puzzle">Another one <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+        </div>
         <div class="chip c1"><div class="ico" style="background:#fff1e9">🔥</div><div>21-day streak<small>Daily goal 12 / 10 XP</small></div></div>
-        <div class="chip c2"><div class="ico" style="background:#effbcc">⚡</div><div>Safe volley, deep middle<small>Point to you. +7 XP</small></div></div>
       </div>
     </div>
     <div class="scroll-cue">Scroll</div>
@@ -692,8 +738,45 @@
   };
   addEventListener('scroll', syncDock, { passive: true });
   syncDock();
+
+  // Live puzzle in the hero phone: the app's own web viewer (dolphinpadel.com/p/<id>) rendered at iPhone size and scaled to the frame.
+  (() => {
+    const PUZZLES = [
+      ['bajada-counterattack-1', 'High rebound: bajada'],
+      ['ball-height-rule-4', 'Above the tape: attack'],
+      ['vibora-when-1', 'In front, head height: víbora'],
+      ['let-it-off-the-glass-1', 'Wait for the glass'],
+      ['when-to-lob-1', 'Glued to the net: lob'],
+      ['smash-when-1', 'Close and high: smash'],
+      ['chiquita-purpose-1', 'Make them volley up'],
+    ];
+    const frame = document.getElementById('live-puzzle');
+    if (!frame) return;
+    const device = frame.closest('.device'), screen = frame.parentElement;
+    const name = document.getElementById('live-name'), next = document.getElementById('live-next');
+    const W = 390;
+    let i = 0, started = false;
+    const fit = () => {
+      const k = screen.clientWidth / W, sb = Math.round(screen.clientWidth * 0.125);
+      screen.style.setProperty('--sb', `${sb}px`);
+      frame.style.transform = `scale(${k})`;
+      frame.style.height = `${(screen.clientHeight - sb) / k}px`;
+    };
+    new ResizeObserver(fit).observe(screen);
+    frame.addEventListener('load', () => { if (frame.src) setTimeout(() => device.classList.add('ready'), 350); });
+    const show = (n) => {
+      i = (n + PUZZLES.length) % PUZZLES.length;
+      device.classList.remove('ready');
+      frame.src = frame.dataset.src + PUZZLES[i][0];
+      name.textContent = PUZZLES[i][1];
+    };
+    next.addEventListener('click', () => show(i + 1));
+    // Load it once the page itself has settled, so the hero paints first.
+    const start = () => { if (!started) { started = true; fit(); show(0); } };
+    if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300));
+  })();
 </script>
 
-<script type="module" src="padel.js?v=7"></script>
+<script type="module" src="padel.js?v=8"></script>
 </body>
 </html>
