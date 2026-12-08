@@ -477,53 +477,22 @@ const near = (el, margin = '90% 0px') => new Promise((resolve) => {
 });
 
 /* ------------------------------------------------------------------------------------------------
- * Hero: night atmosphere. A padel ball follows the pointer with a little lag, and the surface
- * ripples where you move or touch.
+ * Hero: a quiet night court. A slow navy gradient, faint court lines in perspective and one soft
+ * light from above. Kept calm on purpose so the headline and the phone carry the hero.
  * ---------------------------------------------------------------------------------------------- */
 async function hero() {
-  const section = document.querySelector('.hero');
   const canvas = document.getElementById('fx-hero');
-  const home = { x: .5, y: .8 };
-  const shader = await createShader(canvas, {
+  await createShader(canvas, {
     components: [
       { type: 'MeshGradient', props: { stops: [
-          { color: C.night, position: 0 }, { color: C.navy, position: .3 }, { color: C.court, position: .62 },
-          { color: '#123a9c', position: .82 }, { color: C.night, position: 1 } ],
-        colorSpace: 'oklab', count: 6, smoothness: 2.4, swirl: .25, drift: .6, speed: .35 } },
-      { type: 'Perspective', props: { tilt: 62, fov: 70, zoom: 1.4, center: { x: .5, y: 1 }, offset: { x: .5, y: .62 }, opacity: .16 }, children: [
-        { type: 'Grid', props: { color: C.sky, cells: 9, thickness: 1.2, softness: .25 } },
+          { color: C.night, position: 0 }, { color: C.navy, position: .45 }, { color: '#143a8a', position: .78 }, { color: C.night, position: 1 } ],
+        colorSpace: 'oklab', count: 4, smoothness: 3, swirl: .1, drift: .3, speed: .12 } },
+      { type: 'Perspective', props: { tilt: 62, fov: 70, zoom: 1.4, center: { x: .5, y: 1 }, offset: { x: .5, y: .62 }, opacity: .07 }, children: [
+        { type: 'Grid', props: { color: C.sky, cells: 9, thickness: 1, softness: .35 } },
       ] },
-      { type: 'Godrays', props: { center: { x: .78, y: -.15 }, density: .25, intensity: .55, spotty: .3, speed: .25, rayColor: C.sky, blendMode: 'screen', opacity: .45 } },
-      { type: 'Godrays', props: { center: { x: .12, y: -.2 }, density: .2, intensity: .45, spotty: .2, speed: .2, rayColor: '#7aa7ff', blendMode: 'screen', opacity: .3 } },
-      { type: 'Plastic', id: 'ball', props: { visible: !isNarrow, center: home, colorA: '#ecff7a', colorB: C.limeDeep, gradientAngle: 135,
-        roughness: .38, reflectivity: .9, crumple: .12, crumpleScale: 4, thickness: .6, rim: .5, rimColor: C.sky, lightAngle: 300, speed: .6,
-        shape: { type: 'sphere3D', radius: .06 } } },
-      { type: 'CursorRipples', props: { intensity: 4, decay: 9, radius: .35, chromaticSplit: .8 } },
-      { type: 'FilmGrain', props: { strength: .22, bias: 2, animated: true } },
+      { type: 'Godrays', props: { center: { x: .72, y: -.2 }, density: .18, intensity: .35, spotty: .15, speed: .08, rayColor: '#7aa7ff', blendMode: 'screen', opacity: .18 } },
     ],
   }, { components: customComponents });
-  if (isNarrow) return;
-
-  // Spring the ball toward the pointer while it is over the hero; it drifts home when it leaves.
-  const onScreen = watch(section);
-  let over = false, tx = home.x, ty = home.y;
-  const b = { x: home.x, y: home.y, vx: 0, vy: 0 };
-  section.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    over = true; tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
-  });
-  section.addEventListener('pointerleave', () => { over = false; });
-  let last = performance.now();
-  const loop = (now) => {
-    requestAnimationFrame(loop);
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    if (!onScreen()) return;
-    const gx = over ? tx : home.x, gy = over ? ty : home.y;
-    b.vx += ((gx - b.x) * 40 - b.vx * 9) * dt; b.vy += ((gy - b.y) * 40 - b.vy * 9) * dt;
-    b.x += b.vx * dt; b.y += b.vy * dt;
-    if (Math.abs(gx - b.x) + Math.abs(gy - b.y) + Math.abs(b.vx) + Math.abs(b.vy) > 1e-4) shader.update('ball', { center: { x: b.x, y: b.y } });
-  };
-  requestAnimationFrame(loop);
 }
 
 /* ------------------------------------------------------------------------------------------------

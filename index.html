@@ -432,14 +432,19 @@
   #live-next svg { width: 14px; height: 14px; }
   #live-next:hover svg { transform: rotate(90deg); transition: transform .3s; }
   .hero .stage { display: flex; flex-direction: column; align-items: center; }
-  .hero .chip { pointer-events: none; }
-  .hero .chip.c1 { left: -2%; top: 60%; }
+  .hero .stage { --dw: clamp(280px, 22vw, 320px); }
+  .hero .chip { pointer-events: none; z-index: 3; white-space: nowrap; background: rgba(6,22,52,.62); color: #fff; border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 24px 50px -24px rgba(0,0,0,.7); }
+  .hero .chip small { color: rgba(255,255,255,.62); }
+  .hero .chip .ico { background: rgba(255,152,0,.16); }
+  .hero .chip.c1 { left: auto; right: calc(50% + var(--dw) / 2 - 22px); top: 34%; }
+  .hp-ball { width: 56px; height: 56px; left: calc(50% - var(--dw) / 2 - 64px); top: 70%; --r: -12deg; animation-delay: -3s; }
   @media (max-width: 760px) {
     .hero .stage { height: auto; margin-top: 8px; }
     .device { width: min(310px, 80vw); padding: 9px; border-radius: 50px; animation: none; }
     .device-screen { border-radius: 41px; }
     .device-island { top: 17px; width: 80px; height: 23px; margin-left: -40px; }
-    .hero .chip.c1 { display: none; }
+    .hero .chip.c1, .hp-ball { display: none; }
     .live-bar { margin: 18px 0 30px; }
   }
 
@@ -499,6 +504,12 @@
   /* Live puzzle switched off: just the screenshot, no play button or puzzle bar. */
   .device[data-live="off"] .device-play, .device[data-live="off"] iframe, .device[data-live="off"] ~ .live-bar { display: none; }
   @media (max-width: 760px) { .device[data-live="off"] { margin-bottom: 30px; } }
+  /* With the live puzzle off, the screenshot is already a whole phone (its own bezel, notch and status bar), so show it bare. */
+  .device[data-live="off"] { padding: 0; background: none; aspect-ratio: 404 / 852; border-radius: 15% / 7%; overflow: hidden;
+    box-shadow: 0 60px 120px -40px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+  .device[data-live="off"] .device-status, .device[data-live="off"] .device-island { display: none; }
+  .device[data-live="off"] .device-screen { border-radius: 0; background: none; }
+  .device[data-live="off"] .device-poster { inset: 0; transform: scale(1.035); }
 </style>
 </head>
 <body>
@@ -572,12 +583,13 @@
         </div>
         <svg class="prop hp-racket" aria-hidden="true"><use href="#p-racket"/></svg>
         <svg class="prop hp-xp" aria-hidden="true"><use href="#p-xp"/></svg>
+        <svg class="prop hp-ball" aria-hidden="true"><use href="#p-ball"/></svg>
         <div class="live-bar">
           <span class="live-tag"><i></i>Live puzzle</span>
           <span class="live-name" id="live-name">Play it right here</span>
           <button type="button" id="live-next" aria-label="Load another puzzle">Another one <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
         </div>
-        <div class="chip c1"><div class="ico" style="background:#fff1e9"><svg class="prop-ico" aria-hidden="true"><use href="#p-flame"/></svg></div><div>21-day streak<small>Daily goal 12 / 10 XP</small></div></div>
+        <div class="chip c1"><div class="ico"><svg class="prop-ico" aria-hidden="true"><use href="#p-flame"/></svg></div><div>21-day streak<small>Daily goal 12 / 10 XP</small></div></div>
       </div>
     </div>
     <div class="scroll-cue">Scroll</div>
@@ -892,7 +904,7 @@
   const adapter = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() => null) : null;
   if (adapter) {
     import('./vendor/shaders-lite.js');
-    import('./padel.js?v=11').catch((err) => console.warn('[shaders]', err));
+    import('./padel.js?v=12').catch((err) => console.warn('[shaders]', err));
   } else {
     document.documentElement.classList.add('no-gpu');
   }
