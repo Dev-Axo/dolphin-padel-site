@@ -487,6 +487,9 @@
   .device-play b { font: 800 17px/1.15 var(--display); }
   .device-play small { font: 500 12px/1.3 var(--body); color: rgba(255,255,255,.7); }
   .device.started .device-play { display: none; }
+  /* Live puzzle switched off: just the screenshot, no play button or puzzle bar. */
+  .device[data-live="off"] .device-play, .device[data-live="off"] iframe, .device[data-live="off"] ~ .live-bar { display: none; }
+  @media (max-width: 760px) { .device[data-live="off"] { margin-bottom: 30px; } }
 </style>
 </head>
 <body>
@@ -549,7 +552,7 @@
       </div>
       <div class="stage">
         <!-- The real app: a shared puzzle from dolphinpadel.com, rendered by the app's own three.js court. -->
-        <div class="device">
+        <div class="device" data-live="off">
           <div class="device-screen">
             <div class="device-status"><span>9:41</span><svg viewBox="0 0 42 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/><rect x="24" y=".5" width="16" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="26" y="2.5" width="11" height="6" rx="1.5"/></svg></div>
             <img class="device-poster" src="assets/phone-01-read-the-point.webp" alt="" width="404" height="852" fetchpriority="high">
@@ -835,6 +838,8 @@
     const frame = document.getElementById('live-puzzle');
     if (!frame) return;
     const device = frame.closest('.device'), screen = frame.parentElement;
+    // Switched off for now: the phone shows the screenshot. Set data-live="on" on .device to bring the live puzzle back.
+    if (device.dataset.live !== 'on') return;
     const name = document.getElementById('live-name'), next = document.getElementById('live-next');
     const W = 390;
     let i = 0, started = false;
