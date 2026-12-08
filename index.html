@@ -348,6 +348,52 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .reveal { opacity: 1; transform: none; }
   }
+
+
+  /* SHOT LAB */
+  .lab { background: var(--night); color: #fff; padding: 130px 0 120px; overflow: hidden;
+    background: radial-gradient(90% 60% at 50% 0%, #0f2f75 0%, #061634 70%); }
+  .lab .eyebrow { color: var(--lime); }
+  .lab .sec-head p { color: rgba(255,255,255,.65); }
+  .lab-stage { position: relative; aspect-ratio: 16 / 8.2; border-radius: 32px; overflow: hidden; background: #061634;
+    border: 1px solid rgba(255,255,255,.1); box-shadow: 0 60px 120px -50px rgba(0,0,0,.8); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .lab-stage:active { cursor: grabbing; }
+  .lab-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .lab-hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 28px 30px; pointer-events: none; }
+  .lab-title { max-width: 440px; }
+  .lab-name { display: block; font: 800 44px/1 var(--display); letter-spacing: -.03em; color: var(--lime); }
+  .lab-copy { display: block; margin-top: 10px; color: rgba(255,255,255,.78); line-height: 1.5; font-size: 15px; }
+  .lab-stats { display: flex; gap: 10px; }
+  .lab-stats div { padding: 12px 16px; border-radius: 16px; background: rgba(6,22,52,.6); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 500 12px/1.2 var(--body); color: rgba(255,255,255,.6); min-width: 104px; }
+  .lab-stats b { display: block; font: 800 24px/1 var(--display); color: #fff; margin-bottom: 5px; letter-spacing: -.02em; }
+  .lab-drag { position: absolute; right: 22px; bottom: 20px; display: inline-flex; gap: 8px; align-items: center; font: 600 12px/1 var(--body); color: rgba(255,255,255,.55); pointer-events: none; }
+  .lab-drag svg { width: 18px; height: 18px; }
+  .lab-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .lab-chips button { font: 700 15px/1 var(--body); color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16);
+    padding: 14px 20px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+  .lab-chips button:hover { background: rgba(255,255,255,.14); }
+  .lab-chips button[aria-pressed="true"] { background: var(--lime); color: var(--navy); border-color: var(--lime); transform: translateY(-2px); }
+
+  @media (max-width: 960px) {
+    .lab { padding: 100px 0 90px; }
+    .lab-stage { aspect-ratio: 4 / 3.6; border-radius: 26px; }
+    .lab-name { font-size: 34px; }
+  }
+  @media (max-width: 760px) {
+    .lab { padding: 80px 0 72px; }
+    .lab-stage { aspect-ratio: 4 / 5; margin-inline: -6px; border-radius: 24px; }
+    .lab-hud { flex-direction: column; padding: 20px; gap: 12px; bottom: 0; }
+    .lab-name { font-size: 30px; }
+    .lab-copy { font-size: 14px; }
+    .lab-stats { position: absolute; left: 16px; bottom: 16px; }
+    .lab-stats div { min-width: 0; padding: 10px 12px; }
+    .lab-stats b { font-size: 19px; }
+    .lab-drag { bottom: 26px; right: 18px; }
+    .lab-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 6px; scrollbar-width: none; }
+    .lab-chips::-webkit-scrollbar { display: none; }
+    .lab-chips button { flex: none; padding: 13px 18px; }
+  }
 </style>
 </head>
 <body>
@@ -357,6 +403,7 @@
     <a class="brand" href="#top"><img src="assets/mascot.svg" alt=""><b>Dolphin<span>:</span> Padel</b></a>
     <ul id="nav-links">
       <li><a href="#how">How it works</a></li>
+      <li><a href="#lab">Shot lab</a></li>
       <li><a href="#path">The path</a></li>
       <li><a href="#play">Play</a></li>
       <li><a href="#pro">Pro</a></li>
@@ -437,6 +484,34 @@
           <p>Positioning puzzles: drag yourself into the right box before the ball arrives.</p>
           <div class="phone"><img src="assets/phone-04-where-to-stand.jpg" alt="" loading="lazy"></div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOT LAB · shader: ray-traced court + shot physics -->
+  <section class="lab" id="lab">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Shot lab</span>
+        <h2>Every shot has a shape.</h2>
+        <p>Padel is played off the glass. Pick a shot and watch its path through the court, walls included. Drag to walk around it.</p>
+      </div>
+      <div class="lab-stage reveal">
+        <canvas id="fx-lab"></canvas>
+        <div class="lab-hud">
+          <div class="lab-title"><span class="lab-name">Lob</span><span class="lab-copy">Lift it over the players at the net and deep.</span></div>
+          <div class="lab-stats"><div><b data-stat="apex">…</b>apex</div><div><b data-stat="speed">…</b>off the racket</div></div>
+        </div>
+        <div class="lab-drag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16"/></svg>Drag to orbit</div>
+      </div>
+      <div class="lab-chips" role="group" aria-label="Shots">
+        <button type="button" data-shot="drive">Drive</button>
+        <button type="button" data-shot="lob" aria-pressed="true">Lob</button>
+        <button type="button" data-shot="bandeja">Bandeja</button>
+        <button type="button" data-shot="vibora">Víbora</button>
+        <button type="button" data-shot="chiquita">Chiquita</button>
+        <button type="button" data-shot="bajada">Bajada</button>
+        <button type="button" data-shot="smash">Por 4</button>
       </div>
     </div>
   </section>
@@ -619,92 +694,6 @@
   syncDock();
 </script>
 
-<script type="module">
-  // Shaders engine (github.com/shader-effects-inc/shaders), vanilla single-file build.
-  import { createShader } from 'https://cdn.jsdelivr.net/npm/shaders@5.0.1/dist/js/bundle.js';
-
-  // On narrow screens the hero stacks and there's no free spot for the ball, so it's hidden.
-  const narrow = innerWidth < 960;
-  const C = { night: '#061634', navy: '#0a234f', court: '#1d4ed8', blue: '#2a6af0', sky: '#aaf2fc', lime: '#d7f35a', limeDeep: '#b9dc2c', cream: '#fffdf2' };
-
-  const scenes = {
-    // Night court: drifting blue mesh, a receding court grid, floodlight rays, a glossy padel ball, cursor ripples, grain.
-    'fx-hero': [
-      { type: 'MeshGradient', props: { stops: [
-          { color: C.night, position: 0 }, { color: C.navy, position: .3 }, { color: C.court, position: .62 },
-          { color: '#123a9c', position: .82 }, { color: C.night, position: 1 } ],
-        colorSpace: 'oklab', count: 6, smoothness: 2.4, swirl: .25, drift: .6, speed: .35 } },
-      { type: 'Perspective', props: { tilt: 62, fov: 70, zoom: 1.4, center: { x: .5, y: 1 }, offset: { x: .5, y: .62 } }, children: [
-        { type: 'Grid', props: { color: C.sky, cells: 9, thickness: 1.2, softness: .25 } },
-      ], opacity: .16 },
-      { type: 'Godrays', props: { center: { x: .78, y: -.15 }, density: .25, intensity: .55, spotty: .3, speed: .25, rayColor: C.sky }, blendMode: 'screen', opacity: .45 },
-      { type: 'Godrays', props: { center: { x: .12, y: -.2 }, density: .2, intensity: .45, spotty: .2, speed: .2, rayColor: '#7aa7ff' }, blendMode: 'screen', opacity: .3 },
-      { type: 'Plastic', props: { visible: !narrow, center: { x: .5, y: .8 }, colorA: '#ecff7a', colorB: C.limeDeep, gradientAngle: 135,
-        roughness: .38, reflectivity: .9, crumple: .12, crumpleScale: 4, thickness: .6, rim: .5, rimColor: C.sky, lightAngle: 300, speed: .6,
-        shape: { type: 'sphere3D', radius: .06 } } },
-      { type: 'CursorRipples', props: { intensity: 4, decay: 9, radius: .35, chromaticSplit: .8 } },
-      { type: 'FilmGrain', props: { strength: .22, bias: 2, animated: true } },
-    ],
-
-    // Soft sky: airy mesh with a lime kiss and a fine dot grid.
-    'fx-how': [
-      { type: 'MeshGradient', props: { stops: [
-          { color: '#f4fcff', position: 0 }, { color: C.sky, position: .35 }, { color: '#e9fbff', position: .6 },
-          { color: '#effbc2', position: .85 }, { color: '#f4fcff', position: 1 } ],
-        colorSpace: 'oklab', count: 5, smoothness: 3, drift: .5, speed: .3 } },
-      { type: 'DotGrid', props: { color: C.navy, density: 48, dotSize: .08, twinkle: .3 }, opacity: .1 },
-    ],
-
-    // Aurora curtains over the dark path section.
-    'fx-path': [
-      { type: 'SolidColor', props: { color: C.night } },
-      { type: 'Aurora', props: { colorA: C.court, colorB: C.lime, colorC: C.sky, colorSpace: 'oklch', intensity: 85, curtainCount: 3,
-        speed: 2.5, waviness: 70, rayDensity: 25, height: narrow ? 90 : 140, center: { x: .65, y: 0 } }, opacity: narrow ? .55 : .95 },
-      { type: 'FilmGrain', props: { strength: .2, animated: true } },
-    ],
-
-    // Lime felt: a warm lime mesh with soft noise, like the ball's fuzz.
-    'fx-game': [
-      { type: 'MeshGradient', props: { stops: [
-          { color: C.lime, position: 0 }, { color: '#e8ff86', position: .3 }, { color: C.limeDeep, position: .55 },
-          { color: '#f2ffad', position: .8 }, { color: C.lime, position: 1 } ],
-        colorSpace: 'oklab', count: 5, smoothness: 2.6, drift: .5, speed: .35 } },
-      { type: 'SimplexNoise', props: { colorA: '#ffffff', colorB: '#000000', scale: 4.5, speed: .3, contrast: .5 }, blendMode: 'softLight', opacity: .18 },
-      { type: 'FilmGrain', props: { strength: .3, bias: 0 } },
-    ],
-
-    // Pro card: liquid chrome tinted court blue and lime.
-    'fx-pro': [
-      { type: 'MeshGradient', props: { stops: [
-          { color: C.night, position: 0 }, { color: C.court, position: .45 }, { color: C.navy, position: .75 }, { color: C.night, position: 1 } ],
-        colorSpace: 'oklab', count: 5, speed: .5, swirl: .4 } },
-      { type: 'Godrays', props: { center: { x: 1, y: 0 }, density: .3, intensity: .5, spotty: .4, speed: .3, rayColor: C.lime }, blendMode: 'screen', opacity: .22 },
-      { type: 'LiquidMetal', props: { center: narrow ? { x: .95, y: .06 } : { x: .92, y: .86 }, scale: narrow ? .38 : .55, lightColor: '#f3ffc4', darkColor: '#0a234f', turbulence: .8, speed: .4, dispersion: .35 } },
-      { type: 'FilmGrain', props: { strength: .2 } },
-    ],
-
-    // Final CTA: floodlights from below the net and lime motes the cursor can stir.
-    'fx-cta': [
-      { type: 'MeshGradient', props: { stops: [
-          { color: C.night, position: 0 }, { color: C.navy, position: .4 }, { color: C.court, position: .75 }, { color: C.night, position: 1 } ],
-        colorSpace: 'oklab', count: 5, speed: .3, swirl: -.3 } },
-      { type: 'Godrays', props: { center: { x: .5, y: 1.2 }, density: .25, intensity: .5, spotty: .3, speed: .3, rayColor: C.sky }, blendMode: 'screen', opacity: .18 },
-      { type: 'FloatingParticles', props: { particleColor: C.lime, count: narrow ? 180 : 500, particleSize: 1.1, softness: .6, speed: .15, angle: 90,
-        angleVariance: 40, twinkle: .8, cursorStrength: .7 }, opacity: .55 },
-      { type: 'Vignette', props: { color: C.night, radius: .7, falloff: .7, intensity: .7 } },
-      { type: 'FilmGrain', props: { strength: .2, animated: true } },
-    ],
-  };
-
-  // Promote top-level layer keys (opacity, blendMode) into props, which is where createShader reads them.
-  const norm = (l) => ({ type: l.type, props: { ...l.props, ...(l.opacity != null && { opacity: l.opacity }), ...(l.blendMode && { blendMode: l.blendMode }) },
-    ...(l.children && { children: l.children.map(norm) }) });
-
-  // Without WebGPU the canvases stay transparent and each section's CSS gradient shows through.
-  for (const [id, layers] of Object.entries(scenes)) {
-    createShader(document.getElementById(id), { components: layers.map(norm) })
-      .catch((err) => console.warn('[shaders]', id, err));
-  }
-</script>
+<script type="module" src="padel.js?v=7"></script>
 </body>
 </html>
