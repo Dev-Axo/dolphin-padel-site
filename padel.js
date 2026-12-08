@@ -1,6 +1,6 @@
 // Dolphin: Padel website preview: padel-specific shaders and their interaction.
 // Engine: Shaders (github.com/shader-effects-inc/shaders), vanilla single-file build.
-import { createShader, defineShader, wgsl, transformColor } from 'https://cdn.jsdelivr.net/npm/shaders@5.0.1/dist/js/bundle.js';
+import { createShader, defineShader, wgsl, transformColor } from './vendor/shaders-lite.js';
 
 const narrow = () => innerWidth < 960;
 const isNarrow = narrow();
@@ -470,6 +470,12 @@ const visible = new WeakMap();
 const vio = new IntersectionObserver((es) => es.forEach((e) => visible.set(e.target, e.isIntersecting)), { rootMargin: '100px' });
 const watch = (el) => { visible.set(el, true); vio.observe(el); return () => visible.get(el); };
 
+/* Build a scene only when its section comes within about a screen of the viewport, so the first load compiles the hero alone. */
+const near = (el, margin = '90% 0px') => new Promise((resolve) => {
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); resolve(); } }, { rootMargin: margin });
+  io.observe(el);
+});
+
 /* ------------------------------------------------------------------------------------------------
  * Hero: night atmosphere. A padel ball follows the pointer with a little lag, and the surface
  * ripples where you move or touch.
@@ -544,6 +550,7 @@ const LAB_COPY = {
 
 async function lab() {
   const section = document.getElementById('lab');
+  await near(section);
   const stage = section.querySelector('.lab-stage');
   const canvas = document.getElementById('fx-lab');
   const shader = await createShader(canvas, {
@@ -695,7 +702,9 @@ function staticScenes() {
   };
   const made = {};
   for (const [id, components] of Object.entries(scenes)) {
-    made[id] = createShader(document.getElementById(id), { components }, { components: customComponents })
+    const canvas = document.getElementById(id);
+    made[id] = near(canvas.closest('section') || canvas)
+      .then(() => createShader(canvas, { components }, { components: customComponents }))
       .catch((err) => console.warn('[shaders]', id, err));
   }
   // The racket on the Pro card tilts toward the pointer.

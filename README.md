@@ -2,7 +2,7 @@
 
 A one-page marketing preview for [Dolphin: Padel](https://dolphin.study), the padel tactics app. It's a design mock: the buttons don't go anywhere yet.
 
-The animated backgrounds use the open-source [Shaders](https://github.com/shader-effects-inc/shaders) WebGPU engine, loaded from jsDelivr (`shaders@5.0.1`). Browsers without WebGPU get CSS gradients instead.
+The animated backgrounds use the open-source [Shaders](https://github.com/shader-effects-inc/shaders) WebGPU engine (`shaders@5.0.1`), bundled into `vendor/shaders-lite.js` with only the effects this page uses and no telemetry (rebuild with `tools/shaders-lite/build.sh`). Section scenes are created only when you scroll near them, and on phones the live puzzle loads when you tap play. Browsers without WebGPU get CSS gradients instead.
 
 ## Run it locally
 
