@@ -541,6 +541,8 @@ const LAB = {
 
 async function lab() {
   const section = document.getElementById('lab');
+  // Switched off: the Shot Lab now plays clips from the app's own court (index.html). data-lab="shader" brings this back.
+  if (section.dataset.lab !== 'shader') return;
   await near(section);
   const stage = section.querySelector('.lab-stage');
   const canvas = document.getElementById('fx-lab');

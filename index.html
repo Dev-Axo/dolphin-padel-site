@@ -358,6 +358,14 @@
   .lab-stage { position: relative; aspect-ratio: 16 / 8.2; border-radius: 32px; overflow: hidden; background: #061634;
     border: 1px solid rgba(255,255,255,.1); box-shadow: 0 60px 120px -50px rgba(0,0,0,.8); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .lab-stage:active { cursor: grabbing; }
+  /* Video mode (default): the app's own court plays the shot. A scrim keeps the HUD readable over the bright court. */
+  .lab-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .lab[data-lab="video"] .lab-video { display: block; }
+  .lab[data-lab="video"] .lab-stage { cursor: default; touch-action: auto; }
+  .lab[data-lab="video"] .lab-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(6,22,52,.82) 0%, rgba(6,22,52,.45) 26%, rgba(6,22,52,0) 46%); }
+  .lab[data-lab="video"] .lab-hud { z-index: 1; }
+  .lab[data-lab="video"] .lab-stage canvas, .lab[data-lab="video"] .lab-drag, .lab[data-lab="video"] .lab-poster { display: none; }
   .lab-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Without WebGPU: a still of each shot, rendered from the same court. */
   .lab-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
@@ -392,6 +400,7 @@
     .lab-name { font-size: 30px; }
     .lab-copy { font-size: 14px; }
     .lab-stats { position: absolute; left: 16px; bottom: 16px; }
+    .lab[data-lab="video"] .lab-stage::after { background: linear-gradient(180deg, rgba(6,22,52,.85) 0%, rgba(6,22,52,.4) 24%, rgba(6,22,52,0) 40%, rgba(6,22,52,0) 78%, rgba(6,22,52,.55) 100%); }
     .lab-stats div { min-width: 0; padding: 10px 12px; }
     .lab-stats b { font-size: 19px; }
     .lab-drag { display: none; }
@@ -613,16 +622,17 @@
     </div>
   </section>
 
-  <!-- SHOT LAB · shader: ray-traced court + shot physics -->
-  <section class="lab" id="lab">
+  <!-- SHOT LAB · each shot played on the app's own 3D court (clips rendered from the app's court scenes).
+       The old live WebGPU court (padel.js lab()) is kept but switched off: set data-lab="shader" to bring it back. -->
+  <section class="lab" id="lab" data-lab="video">
     <div class="wrap">
       <div class="sec-head reveal">
         <span class="eyebrow">Shot lab</span>
         <h2>Every shot has a shape.</h2><svg class="prop lab-tube" aria-hidden="true"><use href="#p-tube"/></svg>
-        <p>Padel is played off the glass. Pick a shot and watch its path through the court, walls included.<span class="gpu-only"> Drag to walk around it.</span></p>
+        <p>Padel is played off the glass. Pick a shot and watch it played on the app's own court.</p>
       </div>
       <div class="lab-stage reveal">
-        <img class="lab-poster" alt="" width="740" height="925">
+        <video class="lab-video" muted playsinline loop preload="none" disablepictureinpicture aria-label="The shot, played on the Dolphin: Padel court"></video>
         <canvas id="fx-lab"></canvas>
         <div class="lab-hud">
           <div class="lab-title"><span class="lab-name">Lob</span><span class="lab-copy">Lift it over the players at the net and deep.</span></div>
@@ -878,25 +888,50 @@
 
 <script type="module">
   // The shaders need a working WebGPU adapter. Without one (iOS before 26, some browsers) skip the engine
-  // download entirely: the CSS backgrounds stay and the Shot Lab shows a still of each shot.
+  // download entirely: the CSS backgrounds stay (the Shot Lab clips play either way).
   const adapter = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() => null) : null;
   if (adapter) {
     import('./vendor/shaders-lite.js');
-    import('./padel.js?v=10').catch((err) => console.warn('[shaders]', err));
+    import('./padel.js?v=11').catch((err) => console.warn('[shaders]', err));
   } else {
     document.documentElement.classList.add('no-gpu');
-    const lab = document.getElementById('lab'), chips = [...lab.querySelectorAll('[data-shot]')];
-    const poster = lab.querySelector('.lab-poster'), name = lab.querySelector('.lab-name'), copy = lab.querySelector('.lab-copy');
+  }
+</script>
+<script>
+  // SHOT LAB (video mode): each chip plays that shot's clip, rendered from the app's own court. Nothing loads until the
+  // section is near the screen, only the picked clip is fetched, and it pauses off screen. Phones get a 4:5 cut.
+  (() => {
+    const lab = document.getElementById('lab');
+    if (lab.dataset.lab !== 'video') return;
+    const video = lab.querySelector('.lab-video'), chips = [...lab.querySelectorAll('[data-shot]')];
+    const name = lab.querySelector('.lab-name'), copy = lab.querySelector('.lab-copy');
     const apex = lab.querySelector('[data-stat=apex]'), speed = lab.querySelector('[data-stat=speed]');
+    const narrow = matchMedia('(max-width: 760px)');
+    let shot = lab.querySelector('[aria-pressed="true"]').dataset.shot, near = false, visible = false;
+    const file = (ext) => `assets/lab/${shot}${narrow.matches ? '-m' : ''}.${ext}`;
+    const load = () => {
+      if (!near) return;
+      video.poster = file('webp');
+      video.src = file('mp4');
+      if (visible) video.play().catch(() => {});
+    };
     const show = (c) => {
       chips.forEach((o) => o.setAttribute('aria-pressed', o === c));
-      poster.src = `assets/lab/${c.dataset.shot}.webp`;
+      shot = c.dataset.shot;
       name.textContent = c.dataset.name || c.textContent; copy.textContent = c.dataset.copy;
       apex.textContent = c.dataset.apex; speed.textContent = c.dataset.speed;
+      load();
     };
     chips.forEach((c) => c.addEventListener('click', () => show(c)));
+    narrow.addEventListener('change', load);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !near) { near = true; load(); }
+      else if (visible) video.play().catch(() => {});
+      else video.pause();
+    }, { rootMargin: '300px 0px' }).observe(lab.querySelector('.lab-stage'));
     show(lab.querySelector('[aria-pressed="true"]'));
-  }
+  })();
 </script>
 </body>
 </html>
