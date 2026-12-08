@@ -538,15 +538,6 @@ const LAB = {
   bajada:   { from: [-1.0, 1.0, 17], far: 13, incoming: true },
   smash:    { from: [0.6, 2.7, 6.6], far: 16.5 },
 };
-const LAB_COPY = {
-  drive: 'The basic shot from the back: low over the net, deep, safe.',
-  lob: 'Lift it over the players at the net and deep. They turn and run, you take the net.',
-  bandeja: 'A sliced overhead from mid-court. You keep the net, and the ball dies off the glass instead of sitting up.',
-  vibora: 'The bandeja with more slice and side spin, aimed into the side glass so it stays low.',
-  chiquita: 'Soft and low at the feet of the net players. They have to volley up, and you move in.',
-  bajada: 'A deep ball comes off your back glass high. Wait for it, then attack it on the way down.',
-  smash: 'A flat smash that bounces high enough to fly out over the back fence. Point over.',
-};
 
 async function lab() {
   const section = document.getElementById('lab');
@@ -577,7 +568,7 @@ async function lab() {
     current = key;
     const cfg = LAB[key], s = SHOTS[key];
     chips.forEach((c) => c.setAttribute('aria-pressed', c.dataset.shot === key));
-    nameEl.textContent = s.name; copyEl.textContent = LAB_COPY[key];
+    nameEl.textContent = s.name; copyEl.textContent = chips.find((c) => c.dataset.shot === key).dataset.copy;
     rally.reset();
     players[0] = [cfg.from[0] + 0.45, cfg.incoming ? 2 : cfg.from[2]];
     players[2][1] = players[3][1] = cfg.far;

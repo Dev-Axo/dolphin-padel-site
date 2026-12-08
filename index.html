@@ -6,8 +6,6 @@
 <title>Dolphin: Padel</title>
 <meta name="description" content="Padel is won with your head. Train your game sense one short puzzle at a time on a 3D court.">
 <link rel="icon" href="assets/icon.svg">
-<link rel="modulepreload" href="vendor/shaders-lite.js">
-<link rel="modulepreload" href="padel.js?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,7 +81,7 @@
   .proof .sep { width: 1px; height: 38px; background: rgba(255,255,255,.18); }
 
   .stage { position: relative; display: grid; place-items: center; }
-  .phone { position: relative; width: min(330px, 78vw); border-radius: 15% / 7%; overflow: hidden;
+  .phone { position: relative; aspect-ratio: 404 / 852; flex-shrink: 0; width: min(330px, 78vw); border-radius: 15% / 7%; overflow: hidden;
     box-shadow: 0 50px 100px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06); }
   .phone img { width: 100%; height: auto; transform: scale(1.035); }
   .hero .phone { transform: rotate(4deg); animation: float 7s ease-in-out infinite; }
@@ -361,6 +359,11 @@
     border: 1px solid rgba(255,255,255,.1); box-shadow: 0 60px 120px -50px rgba(0,0,0,.8); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .lab-stage:active { cursor: grabbing; }
   .lab-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Without WebGPU: a still of each shot, rendered from the same court. */
+  .lab-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .no-gpu .lab-poster { display: block; }
+  .no-gpu .lab-stage { cursor: default; }
+  .no-gpu .lab-drag, .no-gpu .gpu-only, .no-gpu .lab-stage canvas { display: none; }
   .lab-hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 28px 30px; pointer-events: none; }
   .lab-title { max-width: 440px; }
   .lab-name { display: block; font: 800 44px/1 var(--display); letter-spacing: -.03em; color: var(--lime); }
@@ -549,7 +552,7 @@
         <div class="device">
           <div class="device-screen">
             <div class="device-status"><span>9:41</span><svg viewBox="0 0 42 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/><rect x="24" y=".5" width="16" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="26" y="2.5" width="11" height="6" rx="1.5"/></svg></div>
-            <img class="device-poster" src="assets/phone-01-read-the-point.webp" alt="" fetchpriority="high">
+            <img class="device-poster" src="assets/phone-01-read-the-point.webp" alt="" width="404" height="852" fetchpriority="high">
             <button type="button" class="device-play" id="live-play"><span class="tri"></span><b>Play the real puzzle</b><small>The app's 3D court, right here</small></button>
             <iframe id="live-puzzle" title="Playable Dolphin: Padel puzzle" data-src="https://dolphinpadel.com/p/" loading="lazy" allow="autoplay; fullscreen"></iframe>
           </div>
@@ -589,19 +592,19 @@
           <div class="num">1</div>
           <h3>Read the point</h3><svg class="prop sp-ball" aria-hidden="true"><use href="#p-ball"/></svg>
           <p>Score, positions, where the ball is coming from. Three options, one smart play.</p>
-          <div class="phone"><img src="assets/phone-01-read-the-point.webp" alt="" loading="lazy"></div>
+          <div class="phone"><img src="assets/phone-01-read-the-point.webp" alt="" width="404" height="852" loading="lazy"></div>
         </article>
         <article class="step reveal" style="transition-delay:.1s">
           <div class="num">2</div>
           <h3>See why</h3><svg class="prop sp-yes" aria-hidden="true"><use href="#p-yes"/></svg><svg class="prop sp-no" aria-hidden="true"><use href="#p-no"/></svg>
           <p>Your shot traced next to the better one, with a short explanation of the idea behind it.</p>
-          <div class="phone"><img src="assets/phone-03-better-play.webp" alt="" loading="lazy"></div>
+          <div class="phone"><img src="assets/phone-03-better-play.webp" alt="" width="404" height="852" loading="lazy"></div>
         </article>
         <article class="step reveal" style="transition-delay:.2s">
           <div class="num">3</div>
           <h3>Know where to stand</h3><svg class="prop sp-cone" aria-hidden="true"><use href="#p-cone"/></svg>
           <p>Positioning puzzles: drag yourself into the right box before the ball arrives.</p>
-          <div class="phone"><img src="assets/phone-04-where-to-stand.webp" alt="" loading="lazy"></div>
+          <div class="phone"><img src="assets/phone-04-where-to-stand.webp" alt="" width="404" height="852" loading="lazy"></div>
         </article>
       </div>
     </div>
@@ -613,9 +616,10 @@
       <div class="sec-head reveal">
         <span class="eyebrow">Shot lab</span>
         <h2>Every shot has a shape.</h2><svg class="prop lab-tube" aria-hidden="true"><use href="#p-tube"/></svg>
-        <p>Padel is played off the glass. Pick a shot and watch its path through the court, walls included. Drag to walk around it.</p>
+        <p>Padel is played off the glass. Pick a shot and watch its path through the court, walls included.<span class="gpu-only"> Drag to walk around it.</span></p>
       </div>
       <div class="lab-stage reveal">
+        <img class="lab-poster" alt="" width="740" height="925">
         <canvas id="fx-lab"></canvas>
         <div class="lab-hud">
           <div class="lab-title"><span class="lab-name">Lob</span><span class="lab-copy">Lift it over the players at the net and deep.</span></div>
@@ -624,13 +628,13 @@
         <div class="lab-drag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16"/></svg>Drag to orbit</div>
       </div>
       <div class="lab-chips" role="group" aria-label="Shots">
-        <button type="button" data-shot="drive">Drive</button>
-        <button type="button" data-shot="lob" aria-pressed="true">Lob</button>
-        <button type="button" data-shot="bandeja">Bandeja</button>
-        <button type="button" data-shot="vibora">Víbora</button>
-        <button type="button" data-shot="chiquita">Chiquita</button>
-        <button type="button" data-shot="bajada">Bajada</button>
-        <button type="button" data-shot="smash">Por 4</button>
+        <button type="button" data-shot="drive" data-copy="The basic shot from the back: low over the net, deep, safe." data-apex="1.7 m" data-speed="53 km/h">Drive</button>
+        <button type="button" data-shot="lob" data-copy="Lift it over the players at the net and deep. They turn and run, you take the net." data-apex="6.4 m" data-speed="47 km/h" aria-pressed="true">Lob</button>
+        <button type="button" data-shot="bandeja" data-copy="A sliced overhead from mid-court. You keep the net, and the ball dies off the glass instead of sitting up." data-apex="2.8 m" data-speed="38 km/h">Bandeja</button>
+        <button type="button" data-shot="vibora" data-copy="The bandeja with more slice and side spin, aimed into the side glass so it stays low." data-apex="2.6 m" data-speed="46 km/h">Víbora</button>
+        <button type="button" data-shot="chiquita" data-copy="Soft and low at the feet of the net players. They have to volley up, and you move in." data-apex="1.6 m" data-speed="43 km/h">Chiquita</button>
+        <button type="button" data-shot="bajada" data-copy="A deep ball comes off your back glass high. Wait for it, then attack it on the way down." data-apex="1.6 m" data-speed="56 km/h">Bajada</button>
+        <button type="button" data-shot="smash" data-copy="A flat smash that bounces high enough to fly out over the back fence. Point over." data-apex="2.7 m" data-speed="74 km/h" data-name="Smash · por 4">Por 4</button>
       </div>
     </div>
   </section>
@@ -669,15 +673,15 @@
       <div class="trio" data-carousel>
         <figure class="reveal">
           <figcaption><svg class="prop fc-prop" aria-hidden="true"><use href="#p-racket"/></svg><h3>Play 2v2</h3><p>Set rival strength, match length and 40-40 rules: star point, golden point or advantage.</p></figcaption>
-          <div class="phone"><img src="assets/phone-06-play-2v2.webp" alt="" loading="lazy"></div>
+          <div class="phone"><img src="assets/phone-06-play-2v2.webp" alt="" width="404" height="852" loading="lazy"></div>
         </figure>
         <figure class="reveal" style="transition-delay:.1s">
           <figcaption><svg class="prop fc-prop" aria-hidden="true"><use href="#p-trophy"/></svg><h3>Climb the league</h3><p>Earn XP, move up each week and unlock new courts.</p></figcaption>
-          <div class="phone"><img src="assets/phone-07-weekly-league.webp" alt="" loading="lazy"></div>
+          <div class="phone"><img src="assets/phone-07-weekly-league.webp" alt="" width="404" height="852" loading="lazy"></div>
         </figure>
         <figure class="reveal" style="transition-delay:.2s">
           <figcaption><svg class="prop fc-prop" aria-hidden="true"><use href="#p-flame"/></svg><h3>Keep your streak</h3><p>Set a daily goal, save busy days with a freeze, add the widget.</p></figcaption>
-          <div class="phone"><img src="assets/phone-08-daily-streak.webp" alt="" loading="lazy"></div>
+          <div class="phone"><img src="assets/phone-08-daily-streak.webp" alt="" width="404" height="852" loading="lazy"></div>
         </figure>
       </div>
     </div>
@@ -867,6 +871,27 @@
   })();
 </script>
 
-<script type="module" src="padel.js?v=9"></script>
+<script type="module">
+  // The shaders need a working WebGPU adapter. Without one (iOS before 26, some browsers) skip the engine
+  // download entirely: the CSS backgrounds stay and the Shot Lab shows a still of each shot.
+  const adapter = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() => null) : null;
+  if (adapter) {
+    import('./vendor/shaders-lite.js');
+    import('./padel.js?v=10').catch((err) => console.warn('[shaders]', err));
+  } else {
+    document.documentElement.classList.add('no-gpu');
+    const lab = document.getElementById('lab'), chips = [...lab.querySelectorAll('[data-shot]')];
+    const poster = lab.querySelector('.lab-poster'), name = lab.querySelector('.lab-name'), copy = lab.querySelector('.lab-copy');
+    const apex = lab.querySelector('[data-stat=apex]'), speed = lab.querySelector('[data-stat=speed]');
+    const show = (c) => {
+      chips.forEach((o) => o.setAttribute('aria-pressed', o === c));
+      poster.src = `assets/lab/${c.dataset.shot}.webp`;
+      name.textContent = c.dataset.name || c.textContent; copy.textContent = c.dataset.copy;
+      apex.textContent = c.dataset.apex; speed.textContent = c.dataset.speed;
+    };
+    chips.forEach((c) => c.addEventListener('click', () => show(c)));
+    show(lab.querySelector('[aria-pressed="true"]'));
+  }
+</script>
 </body>
 </html>
