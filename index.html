@@ -450,7 +450,7 @@
   // Shaders engine (github.com/shader-effects-inc/shaders), vanilla single-file build.
   import { createShader } from 'https://cdn.jsdelivr.net/npm/shaders@5.0.1/dist/js/bundle.js';
 
-  // On narrow screens the hero stacks, so the ball moves up beside the pill instead of landing on the stats.
+  // On narrow screens the hero stacks and there's no free spot for the ball, so it's hidden.
   const narrow = innerWidth < 960;
   const C = { night: '#061634', navy: '#0a234f', court: '#1d4ed8', blue: '#2a6af0', sky: '#aaf2fc', lime: '#d7f35a', limeDeep: '#b9dc2c', cream: '#fffdf2' };
 
@@ -466,9 +466,9 @@
       ], opacity: .16 },
       { type: 'Godrays', props: { center: { x: .78, y: -.15 }, density: .25, intensity: .55, spotty: .3, speed: .25, rayColor: C.sky }, blendMode: 'screen', opacity: .45 },
       { type: 'Godrays', props: { center: { x: .12, y: -.2 }, density: .2, intensity: .45, spotty: .2, speed: .2, rayColor: '#7aa7ff' }, blendMode: 'screen', opacity: .3 },
-      { type: 'Plastic', props: { center: narrow ? { x: .88, y: .13 } : { x: .5, y: .8 }, colorA: '#ecff7a', colorB: C.limeDeep, gradientAngle: 135,
+      { type: 'Plastic', props: { visible: !narrow, center: { x: .5, y: .8 }, colorA: '#ecff7a', colorB: C.limeDeep, gradientAngle: 135,
         roughness: .38, reflectivity: .9, crumple: .12, crumpleScale: 4, thickness: .6, rim: .5, rimColor: C.sky, lightAngle: 300, speed: .6,
-        shape: { type: 'sphere3D', radius: narrow ? .04 : .06 } } },
+        shape: { type: 'sphere3D', radius: .06 } } },
       { type: 'CursorRipples', props: { intensity: 4, decay: 9, radius: .35, chromaticSplit: .8 } },
       { type: 'FilmGrain', props: { strength: .22, bias: 2, animated: true } },
     ],
